@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="친밀한 시간">
+<meta name="theme-color" content="#ffffff">
+<title>친밀한 시간</title>
+<style>
+@font-face{font-family:HamB;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2104@1.0/HANBatang.woff') format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:HamB;src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2104@1.0/HANBatangB.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:Ture;src:url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2607161334@x-7/x/GriunXHangeulDDURAE-Regular.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Dandi;src:url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l-2/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EB%AA%85%EC%A1%B0L.woff2') format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:Dandi;src:url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l-2/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EB%AA%85%EC%A1%B0M.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Dandi;src:url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2610132210@l-2/l/%EB%B6%80%EC%82%B0%EB%8B%A8%EB%94%94%EB%AA%85%EC%A1%B0B.woff2') format('woff2');font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#222;font:16px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+.wrap{max-width:720px;margin:0 auto;padding:14px 14px 22px;min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer;background:#fff;border:1px solid #e4e4e4;border-radius:8px}
+button:focus-visible{outline:2px solid #222;outline-offset:2px}
+[hidden]{display:none!important}
+header{text-align:center;padding:4px 0 14px}
+header svg{width:30px;height:34px}
+h1{margin:2px 0;font:700 clamp(24px,7vw,32px)/1.3 HamB,Batang,serif}
+header p{margin:0;color:#777;font-size:14px}
+#memo{flex:1;display:flex;flex-direction:column;border:1px solid #e4e4e4;border-radius:12px;overflow:hidden}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 14px;border-bottom:1px solid #eee}
+.bar h2{margin:0;font-size:16px}
+.bar button{padding:4px 14px}
+#tools{display:flex;flex-wrap:wrap;gap:8px 14px;padding:8px 10px;border-bottom:1px solid #eee;background:#fafafa}
+.group{display:flex;gap:4px;align-items:center}
+.group button{min-width:34px;height:34px;padding:0 8px;font-size:14px}
+.group button[aria-pressed=true]{border-color:#222;background:#eee}
+.color i{display:block;width:16px;height:16px;border-radius:50%;margin:0 auto}
+#text{flex:1;min-height:45vh;padding:16px;outline:0;font-family:HamB,Batang,serif;font-size:12pt;line-height:1.9;color:#111;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+#text.empty::before{content:"오늘 주신 말씀, 기도, 감사를 적어 보세요.";color:#aaa;pointer-events:none;position:absolute}
+#status{padding:4px 14px 8px;font-size:12px;color:#888;min-height:30px}
+.nav{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.nav h2{margin:0;font-size:18px}
+.nav button{padding:5px 12px}
+.grid{display:grid;gap:10px}
+.years{grid-template-columns:1fr}
+.months{grid-template-columns:repeat(3,1fr)}
+.days{grid-template-columns:repeat(7,1fr);gap:5px}
+.tile{border-radius:10px;padding:16px 4px;font-size:17px;text-align:center}
+.tile small{display:block;font-size:12px;color:#888;min-height:19px}
+.days .tile{padding:8px 0 4px;font-size:15px;min-width:0;min-height:50px}
+.days .tile::after{content:"";display:block;width:5px;height:5px;margin:3px auto 0;border-radius:50%}
+.days .has::after{background:#8a5a2b}
+.tile.now{border:2px solid #222;font-weight:700}
+.dow{text-align:center;font-size:13px;color:#888}
+.sun{color:#c62828}
+.today{width:100%;margin-top:16px;padding:12px;background:#222;border-color:#222;color:#fff;font-weight:600}
+#gate{display:flex;flex-direction:column;gap:10px;max-width:320px;width:100%;margin:20px auto;text-align:center}
+#gate input{font:inherit;padding:11px;border:1px solid #ddd;border-radius:8px;text-align:center}
+#gate p{margin:0;font-size:13px;color:#777}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <svg viewBox="0 0 30 34" aria-hidden="true"><rect x="3" y="2" width="24" height="28" rx="3" fill="#3b2b22"/><rect x="6" y="25" width="21" height="4" fill="#f3ead8"/><path d="M16 7v13M11.5 11.5h9" stroke="#d9b45b" stroke-width="2.4" stroke-linecap="round"/><path d="M20 29v5l-2-2-2 2v-5z" fill="#b23a3a"/></svg>
+  <h1>친밀한 시간</h1>
+  <p>오늘도 하나님과 가까워질 준비되었나요?</p>
+</header>
+
+<form id="gate" hidden>
+  <p>이 기기에서 처음 한 번만 비밀번호를 입력해 주세요.</p>
+  <input id="pw" type="password" autocomplete="current-password" aria-label="비밀번호" required>
+  <button class="today">확인</button>
+  <p id="gatemsg" role="status"></p>
+</form>
+
+<section id="memo">
+  <div class="bar"><h2 id="date"></h2><button id="close">닫기</button></div>
+  <div id="tools">
+    <div class="group" aria-label="글꼴">
+      <button data-p="fontFamily" data-v="HamB" style="font-family:HamB">함초롬바탕</button>
+      <button data-p="fontFamily" data-v="Ture" style="font-family:Ture">뚜레체</button>
+      <button data-p="fontFamily" data-v="Dandi" style="font-family:Dandi;font-weight:300">부산단디명조L</button>
+    </div>
+    <div class="group" aria-label="글자 크기">
+      <button data-p="fontSize" data-v="10pt">10</button>
+      <button data-p="fontSize" data-v="11pt">11</button>
+      <button data-p="fontSize" data-v="12pt">12</button>
+    </div>
+    <div class="group" aria-label="글자 굵기">
+      <button data-p="fontWeight" data-v="700" style="font-weight:700">굵게</button>
+      <button data-p="fontWeight" data-v="400">보통</button>
+      <button data-p="fontWeight" data-v="300" style="font-weight:300">가늘게</button>
+    </div>
+    <div class="group" aria-label="글자 색">
+      <button class="color" data-p="color" data-v="rgb(17, 17, 17)" aria-label="검정"><i style="background:#111"></i></button>
+      <button class="color" data-p="color" data-v="rgb(211, 47, 47)" aria-label="빨강"><i style="background:#d32f2f"></i></button>
+      <button class="color" data-p="color" data-v="rgb(224, 168, 0)" aria-label="노랑"><i style="background:#e0a800"></i></button>
+      <button class="color" data-p="color" data-v="rgb(21, 101, 192)" aria-label="파랑"><i style="background:#1565c0"></i></button>
+      <button class="color" data-p="color" data-v="rgb(46, 125, 50)" aria-label="녹색"><i style="background:#2e7d32"></i></button>
+    </div>
+  </div>
+  <div id="text" contenteditable="true" role="textbox" aria-multiline="true" aria-label="메모"></div>
+  <div id="status" role="status"></div>
+</section>
+
+<main id="browse" hidden>
+  <div class="nav"><button id="back">‹ 뒤로</button><h2 id="heading"></h2></div>
+  <div id="grid" class="grid"></div>
+  <button class="today" id="goToday">오늘 메모 쓰기</button>
+</main>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var box=$("text"), WEEK="일월화수목금토", MARK="[[h]]", LIMIT=45000;
+var pad=function(n){return (n<10?"0":"")+n};
+var keyOf=function(y,m,d){return y+"-"+pad(m)+"-"+pad(d)};
+var todayKey=function(){var n=new Date();return keyOf(n.getFullYear(),n.getMonth()+1,n.getDate())};
+
+/* 서식 있는 글: 허용한 태그와 모양만 남긴다 */
+var PROPS={fontFamily:"font-family",fontSize:"font-size",fontWeight:"font-weight",color:"color"};
+var OK={fontFamily:/^(HamB|Ture|Dandi)$/,fontSize:/^1[012]pt$/,fontWeight:/^(300|400|700|bold|normal)$/,color:/^(rgb\(\d+, \d+, \d+\)|#[0-9a-fA-F]{6})$/};
+function esc(s){return s.replace(/​/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function clean(node){
+  var out="";
+  node.childNodes.forEach(function(n){
+    if(n.nodeType===3){out+=esc(n.nodeValue);return}
+    if(n.nodeType!==1||/^(SCRIPT|STYLE)$/.test(n.tagName)) return;
+    if(n.tagName==="BR"){out+="<br>";return}
+    var css="", inner=clean(n);
+    for(var p in PROPS){
+      var v=(n.style[p]||"").replace(/["']/g,"");
+      if(!v&&p==="fontWeight"&&/^(B|STRONG)$/.test(n.tagName)) v="700";
+      if(!v&&p==="color") v=n.getAttribute("color")||"";
+      if(OK[p].test(v)) css+=PROPS[p]+":"+v+";";
+    }
+    var block=/^(DIV|P|LI)$/.test(n.tagName), a=css?' style="'+css+'"':"";
+    if(block) out+="<div"+a+">"+inner+"</div>";
+    else out+=css&&inner?"<span"+a+">"+inner+"</span>":inner;
+  });
+  return out;
+}
+function toHtml(t){
+  if(!t) return "";
+  if(t.indexOf(MARK)!==0) return esc(t).replace(/\n/g,"<br>");
+  return clean(new DOMParser().parseFromString(t.slice(MARK.length),"text/html").body);
+}
+function serialize(){
+  return box.textContent.replace(/​/g,"").trim()?MARK+clean(box):"";
+}
+
+var APP_URL="https://script.google.com/macros/s/AKfycby5O7A03KOy05BTYiL2YEif-5Vofe2U40ROFYLYCE9QN0fSvL-5sJjMggfxOFPJVXujNw/exec";
+var CACHE="intimate-time-cache", PW="intimate-time-key";
+var memos={}, password="", loaded=false, loading=false;
+try{memos=JSON.parse(localStorage.getItem(CACHE)||"{}");password=localStorage.getItem(PW)||""}catch(e){}
+function cache(){try{localStorage.setItem(CACHE,JSON.stringify(memos))}catch(e){}}
+var KEY="intimate-time-drafts", drafts={}, failed=false, sending=false, timer=null, saved=null;
+try{drafts=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+function keep(){try{localStorage.setItem(KEY,JSON.stringify(drafts))}catch(e){}}
+for(var k in drafts) memos[k]={t:drafts[k].t,u:drafts[k].base};
+var current=todayKey(), openedToday=current, nav={y:null,m:null};
+
+function status(){
+  var t=(memos[current]&&memos[current].t)||"", msg;
+  if(t.length>LIMIT) msg="글이 너무 깁니다. 일부를 다른 날짜로 옮겨 주세요(이 상태는 저장되지 않습니다).";
+  else if(failed) msg="저장이 안 됩니다. 인터넷 확인 후 자동으로 다시 저장합니다";
+  else if(drafts[current]) msg="저장 중…";
+  else if(!loaded) msg="불러오는 중… 바로 쓰셔도 됩니다";
+  else msg=t?"저장되었습니다":"쓰는 즉시 자동 저장됩니다";
+  $("status").textContent=msg;
+}
+function show(){
+  box.innerHTML=toHtml((memos[current]&&memos[current].t)||"");
+  box.classList.toggle("empty",!box.textContent);
+  saved=null;
+}
+function openMemo(k){
+  current=k;
+  var p=k.split("-").map(Number), w=new Date(p[0],p[1]-1,p[2]).getDay();
+  $("date").textContent=p[0]+"년 "+p[1]+"월 "+p[2]+"일 ("+WEEK[w]+")";
+  $("browse").hidden=true;$("memo").hidden=false;
+  show();status();marks();
+}
+
+function tile(label,sub,cls,fn){
+  var b=document.createElement("button");
+  b.className="tile"+(cls?" "+cls:"");
+  b.textContent=label;
+  if(sub!==null){var s=document.createElement("small");s.textContent=sub;b.appendChild(s)}
+  b.onclick=fn;return b;
+}
+function count(prefix){
+  var n=0;for(var k in memos) if(k.indexOf(prefix)===0&&memos[k].t) n++;
+  return n?"메모 "+n:"";
+}
+function render(){
+  if($("browse").hidden) return;
+  var g=$("grid"), t=todayKey(), y=nav.y, m=nav.m;
+  g.textContent="";
+  $("back").hidden=!y;
+  if(!y){
+    $("heading").textContent="년도";
+    g.className="grid years";
+    var last=Number(t.slice(0,4))+2;
+    for(var k in memos) last=Math.max(last,Number(k.slice(0,4)));
+    for(var i=2026;i<=last;i++) (function(yy){
+      g.appendChild(tile(yy+"년",count(yy+"-"),t.indexOf(yy+"-")===0?"now":"",function(){nav.y=yy;render()}));
+    })(i);
+  }else if(!m){
+    $("heading").textContent=y+"년";
+    g.className="grid months";
+    for(var j=1;j<=12;j++) (function(mm){
+      var p=y+"-"+pad(mm)+"-";
+      g.appendChild(tile(mm+"월",count(p),t.indexOf(p)===0?"now":"",function(){nav.m=mm;render()}));
+    })(j);
+  }else{
+    $("heading").textContent=y+"년 "+m+"월";
+    g.className="grid days";
+    for(var w=0;w<7;w++){var h=document.createElement("div");h.className="dow"+(w===0?" sun":"");h.textContent=WEEK[w];g.appendChild(h)}
+    var first=new Date(y,m-1,1).getDay(), len=new Date(y,m,0).getDate();
+    for(var f=0;f<first;f++) g.appendChild(document.createElement("div"));
+    for(var d=1;d<=len;d++) (function(dd){
+      var key=keyOf(y,m,dd), cls=[];
+      if(memos[key]&&memos[key].t) cls.push("has");
+      if(key===t) cls.push("now");
+      if((first+dd-1)%7===0) cls.push("sun");
+      var b=tile(String(dd),null,cls.join(" "),function(){openMemo(key)});
+      b.setAttribute("aria-label",dd+"일"+(cls.indexOf("has")>-1?", 메모 있음":""));
+      g.appendChild(b);
+    })(d);
+  }
+}
+function showBrowse(){$("memo").hidden=true;$("browse").hidden=false;render()}
+
+function api(body){
+  body.key=password;
+  return fetch(APP_URL,{method:"POST",body:JSON.stringify(body)})
+    .then(function(r){return r.json()})
+    .then(function(j){if(j.error) throw new Error(j.error);return j});
+}
+function gate(msg){
+  password="";loaded=false;
+  try{localStorage.removeItem(PW)}catch(e){}
+  $("memo").hidden=true;$("browse").hidden=true;$("gate").hidden=false;
+  $("gatemsg").textContent=msg||"";
+}
+/* 서버를 먼저 읽은 뒤에만 저장해서 기존 메모를 덮어쓰지 않는다 */
+function load(){
+  if(loading||sending||!password) return;
+  loading=true;
+  api({action:"load"}).then(function(j){
+    loading=false;
+    var all=j.memos, before=serialize();
+    for(var k in drafts){
+      var s=all[k], d=drafts[k];
+      if(s&&s.u!==d.base&&s.t!==d.t) d.t=MARK+toHtml(s.t)+"<div><br></div>"+toHtml(d.t);
+      d.base=s?s.u:0;
+      all[k]={t:d.t,u:d.base};
+    }
+    memos=all;loaded=true;failed=false;cache();keep();
+    var now=(memos[current]&&memos[current].t)||"";
+    if(now!==before) show();
+    status();render();push();
+  }).catch(function(e){
+    loading=false;
+    if(e.message==="auth") gate("비밀번호가 맞지 않습니다.");
+    else if(e.message==="setup") gate("Code.gs에 비밀번호를 먼저 넣고 새 버전으로 배포해 주세요.");
+    else{failed=true;status();setTimeout(load,5000)}
+  });
+}
+function push(){
+  clearTimeout(timer);
+  if(!loaded){if(failed)load();return}
+  var k=Object.keys(drafts).filter(function(x){return drafts[x].t.length<=LIMIT})[0];
+  if(sending||!k) return;
+  var t=drafts[k].t;
+  sending=true;
+  api({action:"save",date:k,text:t}).then(function(j){
+    sending=false;failed=false;
+    memos[k]={t:drafts[k].t,u:j.u};
+    if(drafts[k].t===t) delete drafts[k]; else drafts[k].base=j.u;
+    cache();keep();status();push();
+  }).catch(function(e){
+    sending=false;
+    if(e.message==="auth") return gate("비밀번호를 다시 입력해 주세요.");
+    failed=true;status();
+    timer=setTimeout(push,5000);
+  });
+}
+function changed(){
+  var t=serialize(), base=drafts[current]?drafts[current].base:((memos[current]&&memos[current].u)||0);
+  box.classList.toggle("empty",!box.textContent);
+  memos[current]={t:t,u:base};
+  drafts[current]={t:t,base:base};
+  cache();keep();status();
+  clearTimeout(timer);timer=setTimeout(push,700);
+}
+
+/* 글꼴, 크기, 굵기, 색 */
+function select(range){var s=getSelection();s.removeAllRanges();s.addRange(range)}
+function restore(){
+  box.focus();
+  if(!saved){saved=document.createRange();saved.selectNodeContents(box);saved.collapse(false)}
+  select(saved);
+}
+function apply(prop,value){
+  var r=getSelection().getRangeAt(0);
+  if(r.collapsed){
+    /* 선택이 없으면 지금부터 쓰는 글에 적용 */
+    var n=r.startContainer, el=n.nodeType===3?n.parentNode:n;
+    if(!(el!==box&&el.tagName==="SPAN"&&el.textContent==="​")){
+      el=document.createElement("span");el.textContent="​";r.insertNode(el);
+    }
+    el.style[prop]=value;
+    var c=document.createRange();c.setStart(el.firstChild,1);c.collapse(true);select(c);
+  }else{
+    document.execCommand("styleWithCSS",false,true);
+    document.execCommand("hiliteColor",false,"rgb(1, 2, 3)");
+    box.querySelectorAll("[style]").forEach(function(el){
+      if(el.style.backgroundColor!=="rgb(1, 2, 3)") return;
+      el.style.backgroundColor="";
+      el.querySelectorAll("[style]").forEach(function(x){x.style[prop]=""});
+      el.style[prop]=value;
+    });
+  }
+  saved=getSelection().getRangeAt(0).cloneRange();
+}
+function marks(){
+  var el=box;
+  if(saved){var n=saved.startContainer;if(n.nodeType===1&&!saved.collapsed)n=n.childNodes[saved.startOffset]||n;el=n.nodeType===3?n.parentNode:n}
+  var cs=getComputedStyle(el);
+  var now={fontFamily:cs.fontFamily.split(",")[0].replace(/["']/g,""),fontSize:Math.round(parseFloat(cs.fontSize)*0.75)+"pt",fontWeight:cs.fontWeight,color:cs.color};
+  document.querySelectorAll("#tools button").forEach(function(b){
+    b.setAttribute("aria-pressed",String(now[b.dataset.p]===b.dataset.v));
+  });
+}
+document.querySelectorAll("#tools button").forEach(function(b){
+  b.addEventListener("mousedown",function(e){e.preventDefault()});
+  b.onclick=function(){
+    restore();
+    apply(b.dataset.p,b.dataset.v);
+    if(b.dataset.p==="fontFamily"){
+      /* 부산단디명조는 L(가는 모양)로 시작 */
+      apply("fontWeight",b.dataset.v==="Dandi"?"300":"400");
+    }
+    changed();marks();
+  };
+});
+document.addEventListener("selectionchange",function(){
+  var s=getSelection();
+  if(s.rangeCount&&box.contains(s.getRangeAt(0).startContainer)){saved=s.getRangeAt(0).cloneRange();marks()}
+});
+box.addEventListener("input",changed);
+box.addEventListener("paste",function(e){
+  e.preventDefault();
+  document.execCommand("insertText",false,e.clipboardData.getData("text/plain"));
+});
+box.addEventListener("drop",function(e){e.preventDefault()});
+box.addEventListener("blur",push);
+
+$("close").onclick=function(){push();nav={y:null,m:null};showBrowse()};
+$("back").onclick=function(){if(nav.m)nav.m=null;else nav.y=null;render()};
+$("goToday").onclick=function(){openedToday=todayKey();openMemo(openedToday);box.focus()};
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){push();return}
+  var t=todayKey();
+  if(t!==openedToday){openedToday=t;openMemo(t)}
+  load();
+});
+$("gate").onsubmit=function(e){
+  e.preventDefault();
+  password=$("pw").value;
+  $("gatemsg").textContent="확인 중…";
+  api({action:"load"}).then(function(){
+    try{localStorage.setItem(PW,password)}catch(x){}
+    $("pw").value="";$("gate").hidden=true;
+    openMemo(todayKey());load();
+  }).catch(function(x){
+    $("gatemsg").textContent=x.message==="auth"?"비밀번호가 맞지 않습니다.":x.message==="setup"?"Code.gs에 비밀번호를 먼저 넣고 새 버전으로 배포해 주세요.":"연결이 안 됩니다. 배포의 액세스 권한이 '모든 사용자'인지 확인해 주세요.";
+  });
+};
+
+openMemo(current);
+if(password) load(); else gate();
+})();
+</script>
+</body>
+</html>
