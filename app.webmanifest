@@ -1,6 +1,7 @@
 {
   "name": "친밀한 시간",
   "short_name": "친밀한 시간",
+  "id": "/sigan/app2",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
