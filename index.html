@@ -127,7 +127,7 @@ body.typing .group button{height:30px}
 </form>
 
 <section id="memo">
-  <div class="bar"><h2 id="date"></h2><input id="passage" type="text" maxlength="30" placeholder="본문" aria-label="본문 (예: 사48:1~11)" autocomplete="off" enterkeyhint="done"><button type="button" id="save">저장</button><button id="close">닫기</button></div>
+  <div class="bar"><h2 id="date"></h2><input id="passage" type="text" spellcheck="false" autocorrect="off" maxlength="30" placeholder="본문" aria-label="본문 (예: 사48:1~11)" autocomplete="off" enterkeyhint="done"><button type="button" id="save">저장</button><button id="close">닫기</button></div>
   <div id="tools">
     <div class="group" aria-label="글꼴">
       <button data-p="fontFamily" data-v="HamB" style="font-family:HamB">함초롬바탕</button>
@@ -152,7 +152,7 @@ body.typing .group button{height:30px}
       <button class="color" data-p="color" data-v="rgb(46, 125, 50)" aria-label="녹색"><i style="background:#2e7d32"></i></button>
     </div>
   </div>
-  <div id="text" contenteditable="true" role="textbox" aria-multiline="true" aria-label="메모"></div>
+  <div id="text" contenteditable="true" spellcheck="false" autocorrect="off" role="textbox" aria-multiline="true" aria-label="메모"></div>
   <div id="status" role="status"></div>
 </section>
 
