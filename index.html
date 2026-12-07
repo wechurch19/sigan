@@ -2,7 +2,24 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" id="vp" content="width=device-width,initial-scale=1">
+<script>
+/* 아이폰·아이패드: 터치로는 확대되지 않게 잠그고, 손가락 두 개가 닿을 때만 푼다 */
+(function(){
+  if(!/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)) return;
+  var vp=document.getElementById("vp"), base="width=device-width,initial-scale=1,maximum-scale=";
+  function lock(on){var v=base+(on?"1":"5");if(vp.content!==v)vp.content=v}
+  function fingers(e){if(e.touches.length>1)lock(false)}
+  function done(e){
+    if(e.touches.length) return;
+    setTimeout(function(){if(!window.visualViewport||visualViewport.scale<1.02)lock(true)},300);
+  }
+  lock(true);
+  document.addEventListener("touchstart",fingers,{passive:true,capture:true});
+  document.addEventListener("touchend",done,{passive:true,capture:true});
+  document.addEventListener("touchcancel",done,{passive:true,capture:true});
+})();
+</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
