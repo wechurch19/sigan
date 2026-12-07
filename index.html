@@ -47,8 +47,11 @@ h1{margin:0.5cm 0 0;line-height:1}
 #cover{display:block;width:255px;max-width:100%;height:auto;aspect-ratio:1334/869;margin:0 auto}
 #memo{flex:1;display:flex;flex-direction:column;border:1px solid #e4e4e4;border-radius:12px;overflow:hidden}
 .bar{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 14px;border-bottom:1px solid #eee}
-.bar h2{margin:0;font-size:16px}
-.bar button{padding:4px 14px}
+.bar{gap:8px}
+.bar h2{margin:0;font-family:Dandi,HamB,Batang,serif;font-weight:400;font-size:15px;white-space:nowrap}
+#passage{flex:1;min-width:0;width:0;font-family:Dandi,HamB,Batang,serif;font-size:14px;color:#222;padding:5px 8px;border:1px solid #cfe0da;border-radius:8px}
+#passage:focus{outline:2px solid #67a08f;outline-offset:0}
+.bar button{flex:none;padding:4px 10px;font-size:14px}
 #tools{display:flex;flex-wrap:wrap;gap:8px 14px;padding:8px 10px;border-bottom:1px solid #eee;background:#fafafa}
 .group{display:flex;gap:4px;align-items:center}
 .group button{min-width:34px;height:34px;padding:0 8px;font-size:14px}
@@ -74,16 +77,18 @@ h1{margin:0.5cm 0 0;line-height:1}
 .sun{color:#c62828}
 #pager{display:flex;justify-content:space-between;margin-top:10px}
 #pager button{width:calc((100% - 20px)/3);padding:10px}
-.grid.months,.grid.days{justify-content:center;gap:6px}
-.grid.months{grid-template-columns:repeat(3,max-content)}
-.grid.months.monthlist{grid-template-columns:repeat(4,max-content)}
-.grid.days{grid-template-columns:repeat(7,34px);gap:4px}
-.months .tile{position:relative;padding:5px 8px;font-size:15px;line-height:1.3;border-radius:7px}
-.days .tile{position:relative;padding:4px 0;min-height:0;font-size:14px;line-height:1.3;border-radius:6px}
-.tile small,.days .tile::after{position:absolute;top:2px;right:2px;width:5px;height:5px;min-height:0;margin:0;border-radius:50%;font-size:0}
-.tile small:not(:empty),.days .has::after{background:#d9822b}
-#pager{justify-content:center;gap:12px;margin-top:8px}
-#pager button{width:auto;padding:4px 10px;font-size:14px}
+html{scrollbar-gutter:stable}
+#browse{width:100%;max-width:392px;margin:0 auto}
+.nav{min-height:36px}
+.grid.months{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grid.days{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.months .tile{position:relative;aspect-ratio:1/1;width:100%;padding:0;font-size:18px;display:flex;align-items:center;justify-content:center}
+.days .tile{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;min-height:52px;padding:4px 0 3px;font-size:14px;line-height:1.25;border-radius:7px}
+.days .ref{display:block;width:100%;padding:0 1px;font-size:9px;font-weight:400;line-height:1.15;letter-spacing:-.3px;color:#3f6f61;overflow-wrap:anywhere}
+.tile small,.days .tile::after{position:absolute;top:3px;right:3px;width:5px;height:5px;min-height:0;margin:0;border-radius:50%;font-size:0}
+.tile small:not(:empty),.days .has::after{content:"";background:#d9822b}
+#pager{justify-content:space-between;margin-top:8px}
+#pager button{width:calc((100% - 16px)/3);padding:6px;font-size:14px}
 .today{width:100%;margin-top:16px;padding:12px;background:#67a08f;border-color:#67a08f;color:#fff;font-weight:600}
 #gate{display:flex;flex-direction:column;gap:10px;max-width:320px;width:100%;margin:20px auto;text-align:center}
 #gate input{font:inherit;padding:11px;border:1px solid #ddd;border-radius:8px;text-align:center}
@@ -114,7 +119,7 @@ body.typing .group button{height:30px}
 </form>
 
 <section id="memo">
-  <div class="bar"><h2 id="date"></h2><button id="close">닫기</button></div>
+  <div class="bar"><h2 id="date"></h2><input id="passage" type="text" maxlength="30" placeholder="본문" aria-label="본문 (예: 사48:1~11)" autocomplete="off" enterkeyhint="done"><button id="close">닫기</button></div>
   <div id="tools">
     <div class="group" aria-label="글꼴">
       <button data-p="fontFamily" data-v="HamB" style="font-family:HamB">함초롬바탕</button>
@@ -183,13 +188,24 @@ function clean(node){
   });
   return out;
 }
+var REF=/^\[\[p:([^\]]*)\]\]/;
+function getRef(t){var m=REF.exec(t||"");return m?m[1]:""}
+function withRef(ref,body){ref=ref.replace(/[\[\]\r\n]/g,"").trim();return (ref?"[[p:"+ref+"]]":"")+body}
+/* 달력에는 줄인 이름으로: 이사야 48장 1~11절 -> 사48:1~11 */
+var BOOKS="창세기:창,출애굽기:출,레위기:레,민수기:민,신명기:신,여호수아:수,사사기:삿,룻기:룻,사무엘상:삼상,사무엘하:삼하,열왕기상:왕상,열왕기하:왕하,역대상:대상,역대하:대하,에스라:스,느헤미야:느,에스더:에,욥기:욥,시편:시,잠언:잠,전도서:전,아가:아,이사야:사,예레미야애가:애,예레미야:렘,에스겔:겔,다니엘:단,호세아:호,요엘:욜,아모스:암,오바댜:옵,요나:욘,미가:미,나훔:나,하박국:합,스바냐:습,학개:학,스가랴:슥,말라기:말,마태복음:마,마가복음:막,누가복음:눅,요한복음:요,사도행전:행,로마서:롬,고린도전서:고전,고린도후서:고후,갈라디아서:갈,에베소서:엡,빌립보서:빌,골로새서:골,데살로니가전서:살전,데살로니가후서:살후,디모데전서:딤전,디모데후서:딤후,디도서:딛,빌레몬서:몬,히브리서:히,야고보서:약,베드로전서:벧전,베드로후서:벧후,요한일서:요일,요한이서:요이,요한삼서:요삼,요한1서:요일,요한2서:요이,요한3서:요삼,유다서:유,요한계시록:계".split(",").map(function(x){return x.split(":")});
+function short(ref){
+  var s=ref.replace(/\s+/g,"");
+  for(var i=0;i<BOOKS.length;i++) if(s.indexOf(BOOKS[i][0])===0){s=BOOKS[i][1]+s.slice(BOOKS[i][0].length);break}
+  return s.replace(/(\d)[장편](?=\d)/g,"$1:").replace(/[장편절]/g,"").replace(/[-–〜～]/g,"~");
+}
 function toHtml(t){
+  t=(t||"").replace(REF,"");
   if(!t) return "";
   if(t.indexOf(MARK)!==0) return esc(t).replace(/\n/g,"<br>");
   return clean(new DOMParser().parseFromString(t.slice(MARK.length),"text/html").body);
 }
 function serialize(){
-  return box.textContent.replace(/​/g,"").trim()?MARK+clean(box):"";
+  return withRef($("passage").value,box.textContent.replace(/\u200B/g,"").trim()?MARK+clean(box):"");
 }
 
 var APP_URL="https://script.google.com/macros/s/AKfycbyfCaVGuWGRAdyO7A6FiUkUnUvf4mqGfOx-GL4q82AjFKYwL1sraPI48L3Gg8mBpkxcnw/exec";
@@ -213,6 +229,7 @@ function status(){
   $("status").textContent=msg;
 }
 function show(){
+  $("passage").value=getRef((memos[current]&&memos[current].t)||"");
   box.innerHTML=toHtml((memos[current]&&memos[current].t)||"");
   box.classList.toggle("empty",!box.textContent);
   saved=null;
@@ -244,7 +261,7 @@ function render(){
   $("back").hidden=!y;
   $("pager").hidden=!!y;
   if(!y){
-    $("heading").textContent="년도";
+    $("heading").textContent="";
     /* 올해를 가운데 두고 작년, 올해, 내년 (버튼으로 앞뒤 이동) */
     g.className="grid months";
     var mid=Number(t.slice(0,4))+(nav.shift||0);
@@ -270,7 +287,12 @@ function render(){
       if(key===t) cls.push("now");
       if((first+dd-1)%7===0) cls.push("sun");
       var b=tile(String(dd),null,cls.join(" "),function(){openMemo(key)});
-      b.setAttribute("aria-label",dd+"일"+(cls.indexOf("has")>-1?", 메모 있음":""));
+      var ref=short(getRef(memos[key]&&memos[key].t));
+      if(ref){var r=document.createElement("span");r.className="ref";
+        var cut=ref.indexOf(":")+1;
+        if(cut){r.appendChild(document.createTextNode(ref.slice(0,cut)));r.appendChild(document.createElement("wbr"));r.appendChild(document.createTextNode(ref.slice(cut)))}
+        else r.textContent=ref;b.appendChild(r)}
+      b.setAttribute("aria-label",dd+"일"+(ref?", "+ref:"")+(cls.indexOf("has")>-1?", 메모 있음":""));
       g.appendChild(b);
     })(d);
   }
@@ -299,7 +321,7 @@ function load(){
     var all=j.memos, before=serialize();
     for(var k in drafts){
       var s=all[k], d=drafts[k];
-      if(s&&s.u!==d.base&&s.t!==d.t) d.t=MARK+toHtml(s.t)+"<div><br></div>"+toHtml(d.t);
+      if(s&&s.u!==d.base&&s.t!==d.t) d.t=withRef(getRef(d.t)||getRef(s.t),MARK+toHtml(s.t)+"<div><br></div>"+toHtml(d.t));
       d.base=s?s.u:0;
       all[k]={t:d.t,u:d.base};
     }
@@ -397,6 +419,9 @@ document.addEventListener("selectionchange",function(){
   if(s.rangeCount&&box.contains(s.getRangeAt(0).startContainer)){saved=s.getRangeAt(0).cloneRange();marks()}
 });
 box.addEventListener("input",changed);
+$("passage").addEventListener("input",changed);
+$("passage").addEventListener("blur",push);
+$("passage").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing){e.preventDefault();box.focus()}});
 box.addEventListener("paste",function(e){
   e.preventDefault();
   document.execCommand("insertText",false,e.clipboardData.getData("text/plain"));
