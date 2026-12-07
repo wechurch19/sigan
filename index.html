@@ -154,7 +154,7 @@ function serialize(){
   return box.textContent.replace(/​/g,"").trim()?MARK+clean(box):"";
 }
 
-var APP_URL="https://script.google.com/macros/s/AKfycbyfCaVGuWGRAdyO7A6FiUkUnUvf4mqGfOx-GL4q82AjFKYwL1sraPI48L3Gg8mBpkxcnw/exec";
+var APP_URL="https://script.google.com/macros/s/AKfycby5O7A03KOy05BTYiL2YEif-5Vofe2U40ROFYLYCE9QN0fSvL-5sJjMggfxOFPJVXujNw/exec";
 var CACHE="intimate-time-cache", PW="intimate-time-key";
 var memos={}, password="", loaded=false, loading=false;
 try{memos=JSON.parse(localStorage.getItem(CACHE)||"{}");password=localStorage.getItem(PW)||""}catch(e){}
@@ -205,12 +205,18 @@ function render(){
   $("back").hidden=!y;
   if(!y){
     $("heading").textContent="년도";
-    g.className="grid years";
-    var last=Number(t.slice(0,4))+2;
-    for(var k in memos) last=Math.max(last,Number(k.slice(0,4)));
-    for(var i=2026;i<=last;i++) (function(yy){
+    /* 올해를 가운데 두고 작년, 올해, 내년 (버튼으로 앞뒤 이동) */
+    g.className="grid months";
+    var mid=Number(t.slice(0,4))+(nav.shift||0);
+    for(var i=mid-1;i<=mid+1;i++) (function(yy){
       g.appendChild(tile(yy+"년",count(yy+"-"),t.indexOf(yy+"-")===0?"now":"",function(){nav.y=yy;render()}));
     })(i);
+    [["‹ 이전",-1,"1"],["다음 ›",1,"3"]].forEach(function(x){
+      var b=document.createElement("button");
+      b.textContent=x[0];b.style.padding="8px";b.style.gridColumn=x[2];
+      b.onclick=function(){nav.shift=(nav.shift||0)+x[1];render()};
+      g.appendChild(b);
+    });
   }else if(!m){
     $("heading").textContent=y+"년";
     g.className="grid months";
