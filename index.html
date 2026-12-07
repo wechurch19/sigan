@@ -77,7 +77,7 @@ h1{margin:0.5cm 0 0;line-height:1}
 .sun{color:#c62828}
 #pager{display:flex;justify-content:space-between;margin-top:10px}
 #pager button{width:calc((100% - 20px)/3);padding:10px}
-html{scrollbar-gutter:stable}
+html{overflow-y:scroll;scrollbar-color:#67a08f #eef4f2}
 #browse{width:100%;max-width:392px;margin:0 auto}
 .nav{min-height:36px}
 .grid.months{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -93,10 +93,10 @@ html{scrollbar-gutter:stable}
 #gate{display:flex;flex-direction:column;gap:10px;max-width:320px;width:100%;margin:20px auto;text-align:center}
 #gate input{font:inherit;padding:11px;border:1px solid #ddd;border-radius:8px;text-align:center}
 #gate p{margin:0;font-size:13px;color:#777}
-body.memo .wrap{height:100vh;height:var(--vh,100dvh);min-height:0;padding-bottom:8px}
+body.memo .wrap{padding-bottom:8px}
 body.memo header,body.memo .bar,body.memo #tools,body.memo #status{flex:none}
-body.memo #memo{min-height:0}
-body.memo #text{flex:1 1 0;min-height:60px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body.memo #memo{flex:none;height:calc(100vh - 16px);height:calc(var(--vh,100dvh) - 16px);min-height:360px}
+body.memo #text{flex:1 1 0;min-height:60px;overflow-y:scroll;scrollbar-color:#67a08f #eef4f2;-webkit-overflow-scrolling:touch}
 body.typing header{display:none}
 body.typing .wrap{padding-top:6px}
 body.typing #tools{gap:4px 10px;padding:5px 8px}
@@ -239,7 +239,7 @@ function openMemo(k){
   var p=k.split("-").map(Number), w=new Date(p[0],p[1]-1,p[2]).getDay();
   $("date").textContent=p[0]+"년 "+p[1]+"월 "+p[2]+"일 ("+WEEK[w]+")";
   $("browse").hidden=true;$("memo").hidden=false;
-  document.body.classList.add("memo");box.scrollTop=0;
+  document.body.classList.add("memo");box.scrollTop=0;scrollTo(0,0);
   show();status();marks();
 }
 
@@ -478,10 +478,12 @@ function fit(){
   if(v&&v.scale>1.01) return;
   var height=v?v.height:innerHeight, memo=document.body.classList.contains("memo");
   document.documentElement.style.setProperty("--vh",height+"px");
-  document.body.classList.toggle("typing",memo&&document.activeElement===box&&height<620);
-  if(memo&&scrollY) scrollTo(0,0);
+  var typing=memo&&document.activeElement===box&&height<620;
+  var was=document.body.classList.contains("typing");
+  document.body.classList.toggle("typing",typing);
+  if(typing&&!was) scrollTo(0,0);
 }
-if(window.visualViewport){visualViewport.addEventListener("resize",fit);visualViewport.addEventListener("scroll",fit)}
+if(window.visualViewport){visualViewport.addEventListener("resize",fit)}
 addEventListener("resize",fit);
 box.addEventListener("focus",fit);
 box.addEventListener("blur",function(){setTimeout(fit,100)});
