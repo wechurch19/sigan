@@ -136,6 +136,7 @@ body.entry #memo,body.entry #browse,body.entry #q{display:none!important}
 body.entry #goToday{width:-webkit-fit-content;width:fit-content;padding:10px .5cm;margin-top:10px}
 /* 이전 달 · 다음 달 */
 .nav{justify-content:space-between;gap:6px}
+.nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}#back{justify-self:start}
 .monthnav{display:flex;align-items:center;gap:8px;margin:0 auto}
 .nav button{padding:5px 9px;font-size:14px;white-space:nowrap}
 .nav h2{white-space:nowrap}
@@ -292,7 +293,9 @@ function enter(){
   document.body.classList.remove("memo","typing","reading","searching");
   document.body.classList.add("entry");
   $("memo").hidden=true;$("browse").hidden=true;$("goToday").hidden=false;$("q").hidden=false;$("q").value="";
-  show();setReading(!!(memos[current]&&memos[current].t));scrollTo(0,0);
+  show();setReading(!!(memos[current]&&memos[current].t));
+  var p=current.split("-").map(Number);nav={y:p[0],m:p[1]};
+  showBrowse();scrollTo(0,0);
 }
 function openMemo(k){
   document.body.classList.remove("entry");
@@ -322,9 +325,9 @@ function render(){
   if($("browse").hidden) return;
   var g=$("grid"), t=todayKey(), y=nav.y, m=nav.m;
   g.textContent="";
-  $("back").hidden=!y;
+  $("back").style.visibility=m?"visible":"hidden";
   $("pager").hidden=!!y;
-  $("prevMonth").hidden=$("nextMonth").hidden=!(y&&m);
+  $("prevMonth").hidden=$("nextMonth").hidden=!y;
   if(!y){
     $("heading").textContent="";
     /* 올해를 가운데 두고 작년, 올해, 내년 (버튼으로 앞뒤 이동) */
@@ -516,7 +519,7 @@ $("edit").onclick=function(){
   setReading(false);saved=null;
   restore();marks();
 };
-$("back").onclick=function(){if(nav.m)nav.m=null;else nav.y=null;render()};
+$("back").onclick=function(){if(nav.m){nav.m=null;render()}};
 $("goToday").onclick=function(){push();openedToday=todayKey();openMemo(openedToday);if(!document.body.classList.contains("reading"))box.focus()};
 document.addEventListener("visibilitychange",function(){
   if(document.hidden){push();return}
@@ -541,8 +544,9 @@ function stepMonth(n){
   var d=new Date(nav.y,nav.m-1+n,1);
   nav.y=d.getFullYear();nav.m=d.getMonth()+1;render();
 }
-$("prevMonth").onclick=function(){stepMonth(-1)};
-$("nextMonth").onclick=function(){stepMonth(1)};
+function step(n){if(nav.m)stepMonth(n);else{nav.y+=n;render()}}
+$("prevMonth").onclick=function(){step(-1)};
+$("nextMonth").onclick=function(){step(1)};
 $("prevYear").onclick=function(){nav.shift=(nav.shift||0)-1;render()};
 $("nextYear").onclick=function(){nav.shift=(nav.shift||0)+1;render()};
 
@@ -614,6 +618,10 @@ function search(){
     var ref=getRef(t), body=plain(t), all=(dateLabel(k)+" "+ref+" "+short(ref)+" "+body).toLowerCase();
     if(words.every(function(w){return all.indexOf(w)>-1})) hits.push({k:k,ref:ref,body:body});
   });
+  var back=document.createElement("button");
+  back.type="button";back.textContent="‹ 뒤로";back.style.cssText="display:inline-block;width:auto;margin:0 0 8px;padding:5px 12px";
+  back.onclick=function(){$("q").value="";search()};
+  box_.appendChild(back);
   var head=document.createElement("p");
   head.textContent=hits.length?hits.length+"개를 찾았습니다":(loaded?"찾는 글이 없습니다":"불러오는 중…");
   box_.appendChild(head);
