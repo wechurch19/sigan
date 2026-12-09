@@ -151,13 +151,16 @@ body.reading #lines input{border-color:transparent;background:transparent;paddin
 body.typing #lines{padding:4px 8px;gap:3px}
 body.memo #lines{flex:none}
 /* 휴대폰: 두 칸을 누르면 전체 글 보기 */
-@media (max-width:600px){#side .card{cursor:pointer}}
 #full{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.35)}
 #full.on{display:flex}
-#full div{width:100%;max-width:420px;max-height:80vh;overflow:auto;background:#fff;border:2px solid #d88253;border-radius:14px;padding:16px 16px 12px;text-align:left}
+#full>div{width:100%;max-width:420px;max-height:80vh;overflow:auto;background:#fff;border:2px solid #d88253;border-radius:14px;padding:16px 16px 12px;text-align:left}
 #full b{display:block;font-size:14px;color:#3f6f61}
-#full p{margin:8px 0 14px;font:16px/1.8 Dandi,HamB,Batang,serif;white-space:pre-wrap;overflow-wrap:anywhere}
-#full button{display:block;margin:0 auto;padding:7px 28px;background:#d88253;border-color:#d88253;color:#fff}
+#full textarea{display:block;width:100%;min-height:9em;margin:8px 0 14px;padding:8px;font:16px/1.8 Dandi,HamB,Batang,serif;border:1px solid #cfe0da;border-radius:8px;resize:none;color:#222}
+#full textarea:focus{outline:2px solid #d88253}
+#full .row{display:flex;gap:8px;justify-content:center}
+#full .row button{margin:0}
+#full button{display:block;margin:0 auto;padding:7px 24px;background:#d88253;border-color:#d88253;color:#fff}
+#full #fullClose{background:#fff;color:#d88253}
 /* 이전 달 · 다음 달 */
 .nav{justify-content:space-between;gap:6px}
 .nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}#back{justify-self:start}
@@ -228,7 +231,7 @@ body.memo #lines{flex:none}
   <div id="status" role="status"></div>
 </section>
 
-<div id="full" role="dialog" aria-modal="true"><div><b id="fullTitle"></b><p id="fullText"></p><button type="button" id="fullClose">닫기</button></div></div>
+<div id="full" role="dialog" aria-modal="true"><div><b id="fullTitle"></b><textarea id="fullText" maxlength="100" spellcheck="false" autocorrect="off"></textarea><div class="row"><button type="button" id="fullOk">확인</button><button type="button" id="fullClose">닫기</button></div></div></div>
 
 <section id="results" aria-live="polite"></section>
 
@@ -595,17 +598,26 @@ function stepMonth(n){
   nav.y=d.getFullYear();nav.m=d.getMonth()+1;render();
 }
 function step(n){if(nav.m)stepMonth(n);else{nav.y+=n;render()}}
-function closeFull(){$("full").classList.remove("on")}
-document.querySelectorAll("#side .card").forEach(function(c){
-  c.setAttribute("role","button");c.tabIndex=0;
-  c.addEventListener("click",function(){
+var fullFor=null;
+function closeFull(){$("full").classList.remove("on");fullFor=null}
+/* 휴대폰에서 묵상쓰기 화면의 한 줄 말씀·실천 칸을 누르면 전체 글을 큰 창에서 보고 고친다 */
+[$("verse"),$("act")].forEach(function(inp){
+  inp.addEventListener("focus",function(){
     if(!matchMedia("(max-width:600px)").matches) return;
-    var t=c.querySelector("p").textContent;
-    if(!t) return;
-    $("fullTitle").textContent=c.querySelector("b").textContent;$("fullText").textContent=t;
+    inp.blur();
+    fullFor=inp;
+    var ro=inp.readOnly;
+    $("fullTitle").textContent=inp.getAttribute("aria-label");
+    $("fullText").value=inp.value;$("fullText").readOnly=ro;
+    $("fullOk").hidden=ro;
     $("full").classList.add("on");
+    if(!ro) setTimeout(function(){$("fullText").focus()},50);
   });
 });
+$("fullOk").onclick=function(){
+  if(fullFor){fullFor.value=$("fullText").value.replace(/\s+/g," ").trim();fullFor.dispatchEvent(new Event("input"))}
+  closeFull();
+};
 $("fullClose").onclick=closeFull;
 $("full").addEventListener("click",function(e){if(e.target===$("full"))closeFull()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeFull()});
