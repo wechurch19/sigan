@@ -43,6 +43,7 @@ button:focus-visible{outline:2px solid #222;outline-offset:2px}
 [hidden]{display:none!important}
 header{text-align:center;padding:4px 0 14px}
 h1{margin:.6cm 0 10px;line-height:1}
+h1 #title{cursor:pointer}
 #title{display:block;width:126px;height:auto;margin:0 auto}
 #memo{flex:1;display:flex;flex-direction:column;border:1px solid #e4e4e4;border-radius:12px;overflow:hidden}
 .bar{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 14px;border-bottom:1px solid #eee}
@@ -61,7 +62,7 @@ h1{margin:.6cm 0 10px;line-height:1}
 .group button{min-width:34px;height:34px;padding:0 8px;font-size:14px}
 .group button[aria-pressed=true]{border-color:#222;background:#eee}
 .color i{display:block;width:16px;height:16px;border-radius:50%;margin:0 auto}
-#text{flex:1;min-height:45vh;padding:16px;outline:0;font-family:Dandi,HamB,Batang,serif;font-weight:300;font-size:10pt;line-height:1.9;color:#111;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+#text{flex:1;min-height:45vh;padding:16px;outline:0;font-family:Dandi,HamB,Batang,serif;font-weight:400;font-size:10pt;line-height:1.9;color:#111;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
 #text.empty::before{content:"오늘 주신 말씀, 기도, 감사를 적어 보세요.";color:#aaa;pointer-events:none;position:absolute}
 #status{padding:4px 14px 8px;font-size:12px;color:#888;min-height:30px}
 .nav{display:flex;align-items:center;gap:10px;margin-bottom:12px}
@@ -133,7 +134,7 @@ body.reading #text.empty::before{content:""}
 #side .today{margin:0;padding:11px 4px;font-size:15px;flex:none}
 #goToday,#side .today{background:#d88253;border-color:#d88253;color:#fff}
 #cards{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#side .card{width:auto;min-width:0;padding:8px}
+#side .card{cursor:pointer;width:auto;min-width:0;padding:8px}
 #side .card p{font-size:13px;-webkit-line-clamp:6}
 #side .card{padding:8px 6px}
 #side .card b{white-space:nowrap;font-size:min(11px,2.9vw);letter-spacing:-.05em}
@@ -614,6 +615,24 @@ function closeFull(){$("full").classList.remove("on");fullFor=null}
     if(!ro) setTimeout(function(){$("fullText").focus()},50);
   });
 });
+/* 상단 두 칸: 누르면 전체 글을 보는 창 */
+document.querySelectorAll("#side .card").forEach(function(c){
+  c.setAttribute("role","button");c.tabIndex=0;
+  function open(){
+    var t=c.querySelector("p").textContent;if(!t) return;
+    fullFor=null;
+    $("fullTitle").textContent=c.querySelector("b").textContent;
+    $("fullText").value=t;$("fullText").readOnly=true;$("fullOk").hidden=true;
+    $("full").classList.add("on");
+  }
+  c.addEventListener("click",open);
+  c.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}});
+});
+/* 제목을 누르면 처음 화면(이번 달 일 달력)으로 */
+$("title").setAttribute("role","button");$("title").tabIndex=0;
+function goHome(){closeFull();push();enter()}
+$("title").addEventListener("click",goHome);
+$("title").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();goHome()}});
 $("fullOk").onclick=function(){
   if(fullFor){fullFor.value=$("fullText").value.replace(/\s+/g," ").trim();fullFor.dispatchEvent(new Event("input"))}
   closeFull();
@@ -638,7 +657,7 @@ document.addEventListener("touchend",function(e){
   var p=e.changedTouches[0], now=Date.now();
   if(Math.abs(p.clientX-s.x)>10||Math.abs(p.clientY-s.y)>10||now-s.at>600) return;
   var el=e.target.nodeType===1?e.target:e.target.parentNode;
-  var button=el.closest("button");
+  var button=el.closest("button,[role=button]");
   if(button){if(e.cancelable){e.preventDefault();button.click()}}
   else if(now-lastTap<400&&!el.closest("#text,input")&&e.cancelable) e.preventDefault();
   lastTap=now;
